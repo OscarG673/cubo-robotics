@@ -170,15 +170,25 @@ h3{letter-spacing:-.02em;font-size:clamp(21px,1.9vw,25px);line-height:1.15}
 @media (max-width:560px){.levels{grid-template-columns:1fr}}
 
 /* ---------- Currículo ---------- */
-.timeline{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;margin-bottom:44px}
-.wk{font:400 11px var(--mono);color:var(--label);padding-top:10px;border-top:3px solid var(--line-strong)}
-.wk.hw{border-color:var(--accent);color:var(--ink)}
-.wk.cp{border-color:var(--ink);color:var(--ink);font-weight:500}
-.timeline-key{display:flex;gap:20px;flex-wrap:wrap;margin:-28px 0 44px;font:400 12px var(--mono);color:var(--label)}
-.timeline-key span:before{content:"";display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:8px;background:var(--line-strong)}
-.timeline-key .k-hw:before{background:var(--accent)}
-@media (max-width:620px){.timeline,.timeline-key{display:none}}
-.mods{border-top:1px solid var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tile{display:flex;flex-direction:column;gap:10px;min-height:150px;padding:20px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--line-strong);border-radius:var(--r-sm)}
+.tile.hw{border-top-color:var(--accent)}
+.tile .code{font:400 13px var(--mono);color:var(--accent)}
+.tile h3{font-size:19px;line-height:1.2}
+.tile .meta{margin-top:auto;font:400 12px var(--mono);color:var(--label);text-transform:uppercase;letter-spacing:.06em}
+.tile.total{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tile.total h3{font-size:34px}
+.tile.total .meta{color:inherit;opacity:.7;text-transform:none;letter-spacing:0}
+.tiles-key{margin:14px 0 0;font:400 12px var(--mono);color:var(--label)}
+.tiles-key:before{content:"";display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:8px;background:var(--accent)}
+details.all-sessions{margin-top:28px;border-top:1px solid var(--ink)}
+details.all-sessions>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:20px 0;font:500 15px var(--mono)}
+details.all-sessions>summary::-webkit-details-marker{display:none}
+details.all-sessions>summary .plus{font:400 22px var(--mono);color:var(--label);transition:transform .25s}
+details.all-sessions[open]>summary .plus{transform:rotate(45deg)}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:480px){.tiles{gap:8px}.tile{min-height:0;padding:14px;gap:8px}.tile h3{font-size:16px}.tile .meta{font-size:11px;letter-spacing:.02em}.tile.total h3{font-size:28px}}
+.mods{border-top:1px solid var(--line)}
 details.mod{border-bottom:1px solid var(--line)}
 details.mod summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:56px 1fr auto 28px;gap:20px;align-items:center;padding:28px 0}
 details.mod summary::-webkit-details-marker{display:none}
@@ -452,13 +462,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--rb-yello
     <div class="section-head">
       <p class="eyebrow">Currículo</p>
       <h2 id="curriculo-title">Seis módulos. Un proyecto final. Once semanas.</h2>
-      <p class="lead">Una sesión presencial de 4 horas por semana (44 h) más 40 horas de trabajo autónomo guiado y evaluado en paralelo, unas 3.6 h por semana en la plataforma CUBO_ai.</p>
+      <p class="lead">Una sesión presencial de 4 h por semana más trabajo autónomo guiado en CUBO_ai: 84 horas en total.</p>
     </div>
-    <div class="timeline" aria-hidden="true">
-      <div class="wk">S1 · M1</div><div class="wk">S2 · M2</div><div class="wk">S3</div><div class="wk hw">S4 · M3</div><div class="wk hw">S5</div><div class="wk hw">S6</div><div class="wk hw">S7 · M4</div><div class="wk hw">S8 · M5</div><div class="wk hw">S9 · M6</div><div class="wk">S10</div><div class="wk cp">S11 · Demo</div>
-    </div>
-    <div class="timeline-key" aria-hidden="true"><span>Simulación y fundamentos</span><span class="k-hw">Práctica con hardware real</span></div>
-    <div class="mods" id="mods"></div>
+    <div class="tiles" id="tiles"></div>
+    <details class="all-sessions">
+      <summary><span>Ver las 21 sesiones, módulo por módulo</span><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="mods" id="mods"></div>
+    </details>
   </div>
 </section>
 
@@ -789,6 +799,11 @@ const BADGES = [
 
 /* ---------- Render ---------- */
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const HW = ["M3","M4","M5","M6"];
+document.getElementById("tiles").innerHTML = MODS.map(m=>`
+<div class="tile${HW.includes(m.c)?" hw":""}"><span class="code">${m.c}</span><h3>${esc(m.t)}</h3><span class="meta">${m.w} · ${m.h}</span></div>`).join("")
+ + `<div class="tile total"><span class="code">Total</span><h3>84 h</h3><span class="meta">44 h presenciales + 40 h autónomas</span></div>`;
+document.getElementById("tiles").insertAdjacentHTML("afterend",'<p class="tiles-key">Práctica con hardware real</p>');
 document.getElementById("mods").innerHTML = MODS.map((m,i)=>`
 <details class="mod">
   <summary>
