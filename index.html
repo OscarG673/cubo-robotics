@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<title>CUBO_robotics | ANIA</title>
+<meta name="description" content="CUBO_robotics: de los primeros principios a la IA física. Programa público de robótica de la Agencia Nacional de Inteligencia Artificial de El Salvador. Postula a la cohorte piloto 2027.">
+<meta property="og:title" content="CUBO_robotics | ANIA">
+<meta property="og:description" content="De los primeros principios a la IA física. Postula a la cohorte piloto 2027, gratuita para personas admitidas.">
+<meta property="og:locale" content="es_SV">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&family=Roboto+Mono:wght@400;500&family=Tektur:wght@700&family=Geist:wght@400;500&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<!-- ---------- Configuración ----------
+     FORM_ENDPOINT: URL de la aplicación web de Google Apps Script (termina en /exec).
+     Ver README.md y google-apps-script.gs. Vacío = modo demostración (no se envía nada). -->
+<script>window.CUBO_CONFIG = { FORM_ENDPOINT: "" };</script>
+<style>
+/* =========================================================
+   Tokens: sistema de diseño de innovacion.ania.gob.sv
+   + sub-marca CUBO_robotics (amarillo #ffd60a, Tektur, Geist)
+   ========================================================= */
+:root{
+  --bg:#0a0a0a;--surface:#141414;--surface-2:#1c1c1c;
+  --ink:#f4f4f2;--ink-2:#d4d4d4;--label:#8a8a8a;--muted:#b5b5b2;
+  --line:#2b2b2b;--line-strong:#3d3d3d;--glass:#141414f0;--pill:#ffffff14;
+  --invert-bg:#f4f4f2;--invert-ink:#111;
+  --display:"Satoshi","Work Sans",system-ui,sans-serif;
+  --body:"Work Sans",system-ui,sans-serif;
+  --mono:"Roboto Mono",ui-monospace,monospace;
+  --r-sm:10px;--r-md:18px;--r-lg:28px;--r-pill:999px;
+  --gutter:clamp(20px,6.6vw,96px);--maxw:1248px;--nav-h:64px;--nav-inset:20px;
+  --nav-space:calc(var(--nav-h) + var(--nav-inset) + 16px);
+  --blue:#2f62ff;--sky:#7aa2ff;--orange:#f08a2c;
+  /* CUBO_robotics */
+  --rb-bg:#0d0c06;--rb-line:#26220b;--rb-line-2:#4a4219;
+  --rb-yellow:#ffd60a;--rb-yellow-2:#e0b800;--rb-pale:#ffeb85;--rb-cream:#fffbea;--rb-text:#f3efd9;
+  --rb-display:"Tektur",var(--display);--rb-body:"Geist",var(--body);--rb-mono:"Geist Mono",var(--mono);
+  --accent:var(--rb-yellow);
+  color-scheme:dark;
+}
+.theme-light{
+  --bg:#f4f4f2;--surface:#fff;--surface-2:#ecebe9;--ink:#111;--ink-2:#262626;--label:#626262;--muted:#565656;
+  --line:#e4e4e4;--line-strong:#cfcfcc;--glass:#ffffffc7;--pill:#1111110f;--invert-bg:#111;--invert-ink:#f4f4f2;
+  --accent:#8a6d00;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,:before,:after{transition:none!important;animation:none!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;margin:0;font-size:16px;line-height:1.55;overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:0 0;border:0;padding:0}
+img{max-width:100%;display:block}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+.skip-link{z-index:100;background:var(--invert-bg);color:var(--invert-ink);border-radius:var(--r-pill);padding:10px 16px;position:fixed;top:-80px;left:16px}
+.skip-link:focus{top:16px}
+.container{width:min(100% - 2*var(--gutter),var(--maxw));margin-inline:auto}
+
+h1,h2,h3{font-family:var(--display);letter-spacing:-.04em;text-wrap:balance;font-weight:500;line-height:1.04}
+h2{font-size:clamp(34px,4.8vw,68px)}
+h3{letter-spacing:-.02em;font-size:clamp(21px,1.9vw,25px);line-height:1.15}
+.eyebrow{font:400 12px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--label);margin-bottom:20px}
+.eyebrow:before{content:"";background:var(--orange);vertical-align:middle;border-radius:50%;width:6px;height:6px;margin-right:10px;display:inline-block}
+.no-dot:before,.cards .eyebrow:before,.grid3 .eyebrow:before{display:none}
+.lead{color:var(--muted);max-width:56ch;font-size:clamp(16px,1.5vw,19px);line-height:1.6}
+.intro{color:var(--muted);max-width:52ch}
+.note{color:var(--muted);font-size:13px}
+.num{font:400 13px/1.6 var(--mono);color:var(--accent)}
+.band{padding-block:clamp(72px,7vw,104px)}
+.dark,.theme-light{background:var(--bg);color:var(--ink)}
+.dark+.dark{border-top:1px solid var(--line)}
+.section-head{max-width:900px;margin-bottom:clamp(36px,5vw,64px)}
+.section-head .lead{margin-top:24px;max-width:64ch}
+.ctas{flex-wrap:wrap;gap:12px;margin-top:36px;display:flex}
+
+/* ---------- Botones (vidrio ANIA) ---------- */
+.btn{--glass-top:#ffffff1a;--glass-bottom:#ffffff08;--rim:#ffffff29;border:1px solid var(--rim);border-radius:var(--r-pill);min-height:46px;font:500 14px/1 var(--body);white-space:nowrap;color:var(--ink);background:linear-gradient(180deg,var(--glass-top),var(--glass-bottom));-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);justify-content:center;align-items:center;gap:8px;padding:0 24px;transition:background-color .3s,border-color .3s,translate .3s;display:inline-flex;position:relative;overflow:hidden;box-shadow:inset 0 1px #ffffff14}
+.btn--ghost{--glass-top:#ffffff08;--glass-bottom:#fff0;--rim:#ffffff1c}
+.btn:before{content:"";pointer-events:none;background:linear-gradient(110deg,#0000 35%,#ffffff2e 50%,#0000 65%);transition:translate .7s cubic-bezier(.2,.7,.2,1);position:absolute;inset:0;translate:-110%}
+.btn:hover,.btn:focus-visible{background-color:#ffffff0f;border-color:#ffffff4d}
+.btn:hover{translate:0 -2px}
+.btn:hover:before{translate:110%}
+.theme-light .btn{--rim:#11111129;--glass-top:#1111110a;--glass-bottom:#11111103}
+/* CTA de la sub-marca CUBO_robotics */
+.brand-btn{color:var(--rb-bg);min-height:48px;font:500 12px/1.3 var(--rb-mono);letter-spacing:.1em;text-transform:uppercase;background:var(--rb-cream);border-radius:2px;align-items:center;gap:10px;padding:0 22px;transition:background-color .2s,translate .2s;display:inline-flex;border:0;cursor:pointer}
+.brand-btn:hover{background:var(--rb-pale);translate:0 -2px}
+.brand-btn--yellow{background:var(--rb-yellow)}
+.brand-btn--yellow:hover{background:var(--rb-pale)}
+.brand-btn[disabled]{opacity:.6;cursor:wait}
+
+/* ---------- Header flotante ---------- */
+.site-header{z-index:50;inset:var(--nav-inset) var(--nav-inset) auto;pointer-events:none;position:fixed}
+.site-header__inner{pointer-events:auto;height:var(--nav-h);background:var(--glass);border:1px solid var(--line);border-radius:var(--r-pill);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);justify-content:space-between;align-items:center;gap:16px;padding:0 10px 0 24px;display:flex;position:relative}
+.brand-lockup{color:var(--ink);align-items:center;gap:10px;display:inline-flex}
+.brand-lockup img{width:auto;height:22px}
+.brand-lockup .wm-text{font:700 21px/1 var(--display);letter-spacing:.02em}
+.brand-lockup .sep{width:1px;height:18px;background:var(--line-strong)}
+.brand-lockup .sub{font:700 15px/1 var(--rb-display);color:var(--rb-cream);letter-spacing:.01em}
+.brand-lockup .sub i{font-style:normal;color:var(--rb-yellow)}
+.site-nav{justify-content:center;gap:2px;display:flex}
+.site-nav a{border-radius:var(--r-pill);height:36px;font:500 13px var(--body);color:var(--ink);white-space:nowrap;align-items:center;padding:0 12px;transition:background-color .18s,color .18s;display:inline-flex}
+.site-nav a:hover{background:var(--pill);color:var(--rb-yellow)}
+.menu{align-items:center;gap:14px;display:flex}
+.menu-toggle{display:none}
+@media (max-width:1100px){
+  .menu-toggle{display:inline-flex}
+  .menu{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);max-height:calc(100dvh - 120px);padding:20px 24px 24px;display:none;position:absolute;inset:calc(100% + 8px) 0 auto;overflow:auto}
+  .menu.open{display:grid;justify-items:start;gap:16px}
+  .site-nav{display:grid;justify-items:start}
+  .site-nav a{height:46px;padding:0;font-size:18px}
+}
+@media (max-width:520px){.brand-lockup .sep,.brand-lockup .sub{display:none}}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;background:var(--rb-bg)}
+.hero:before{content:"";background:radial-gradient(48% 60% at 76% 42%,#ffd60a24,#0000 70%);position:absolute;inset:0}
+.hero-ring{position:absolute;border:2px solid var(--rb-yellow);border-radius:50%;width:780px;height:780px;top:-300px;right:-430px;box-shadow:0 0 60px #ffd60a55,inset 0 0 80px #ffd60a33;pointer-events:none}
+.hero-ring.r2{width:520px;height:520px;top:-170px;right:-300px;border-width:1px;opacity:.35;box-shadow:none}
+.hero-inner{position:relative;z-index:1;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:0;padding-block:140px 48px}
+.hero .eyebrow{color:var(--rb-yellow-2);font-family:var(--rb-mono);font-weight:500;letter-spacing:.14em}
+.hero .eyebrow:before{background:var(--rb-yellow)}
+.rb-wordmark{font:700 clamp(38px,10.4vw,168px)/.9 var(--rb-display);letter-spacing:-.01em;color:var(--rb-cream);margin:0}
+.rb-wordmark i{font-style:normal;color:var(--rb-yellow)}
+.rb-wordmark img{width:min(92%,620px);height:auto}
+.tagline{font:700 clamp(24px,2.6vw,36px)/1.15 var(--rb-display);color:var(--rb-cream);margin-top:28px;max-width:22ch}
+.tagline em{font-style:normal;color:var(--rb-pale)}
+.hero .lead{margin-top:20px;color:var(--rb-text);font-family:var(--rb-body)}
+.chips{flex-wrap:wrap;gap:8px;margin-top:32px;display:flex}
+.chips li{font:500 11px/1.4 var(--rb-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--rb-pale);border:1px solid var(--rb-line-2);border-radius:2px;padding:9px 12px}
+.chips li:first-child{color:var(--rb-bg);background:var(--rb-yellow);border-color:var(--rb-yellow)}
+.hero .btn{color:var(--rb-cream)}
+.stats{border-top:1px solid var(--rb-line-2);grid-template-columns:repeat(6,1fr);gap:24px;padding-top:28px;margin-top:64px;display:grid}
+.stats div,.facts div{flex-direction:column-reverse;justify-content:flex-end;gap:8px;display:flex}
+.stats dd,.facts dd{font:500 clamp(28px,3.4vw,48px)/1 var(--display);letter-spacing:-.035em}
+.stats dd{color:var(--rb-cream)}
+.stats dt,.facts dt{color:var(--muted);font-size:14px}
+@media (max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}.hero-ring{width:420px;height:420px;top:-200px;right:-220px}.hero-ring.r2{display:none}}
+
+/* ---------- Manifiesto ---------- */
+.manifesto{font:500 clamp(30px,4.4vw,60px)/1.08 var(--display);letter-spacing:-.035em;text-wrap:pretty;max-width:24em}
+.manifesto em{font-style:normal;color:var(--accent)}
+
+/* ---------- Programa (split sticky) ---------- */
+.split{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start;gap:clamp(36px,7vw,104px);display:grid}
+.sticky{top:calc(var(--nav-space) + 32px);position:sticky}
+.sticky .lead{margin-top:24px}
+.pillars article{border-top:1px solid var(--line);padding-block:32px 44px;transition:border-color .4s}
+.pillars article:hover{border-color:var(--accent)}
+.pillars article:hover .eyebrow{color:var(--accent)}
+.pillars h3{margin-bottom:14px;font-size:clamp(26px,2.8vw,38px)}
+.pillars article>p:not(.eyebrow){color:var(--muted);max-width:56ch}
+.pillars .eyebrow:before{display:none}
+
+/* ruta de niveles */
+.levels{grid-template-columns:repeat(4,1fr);gap:18px;display:grid;margin-top:clamp(64px,7vw,96px)}
+.levels article{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:28px;display:flex;flex-direction:column;min-height:220px}
+.levels h3{margin:4px 0 12px;font-size:21px}
+.levels p:last-child{color:var(--muted);font-size:14px;margin-top:auto}
+.levels .is-current{background:var(--rb-bg);border-color:var(--rb-yellow);color:var(--rb-cream)}
+.levels .is-current .eyebrow{color:var(--rb-yellow)}
+.levels .is-current p:last-child{color:var(--rb-pale)}
+@media (max-width:980px){.levels{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.levels{grid-template-columns:1fr}}
+
+/* ---------- Currículo ---------- */
+.timeline{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;margin-bottom:44px}
+.wk{font:400 11px var(--mono);color:var(--label);padding-top:10px;border-top:3px solid var(--line-strong)}
+.wk.hw{border-color:var(--accent);color:var(--ink)}
+.wk.cp{border-color:var(--ink);color:var(--ink);font-weight:500}
+.timeline-key{display:flex;gap:20px;flex-wrap:wrap;margin:-28px 0 44px;font:400 12px var(--mono);color:var(--label)}
+.timeline-key span:before{content:"";display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:8px;background:var(--line-strong)}
+.timeline-key .k-hw:before{background:var(--accent)}
+@media (max-width:620px){.timeline,.timeline-key{display:none}}
+.mods{border-top:1px solid var(--ink)}
+details.mod{border-bottom:1px solid var(--line)}
+details.mod summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:56px 1fr auto 28px;gap:20px;align-items:center;padding:28px 0}
+details.mod summary::-webkit-details-marker{display:none}
+details.mod .code{font:400 13px var(--mono);color:var(--accent)}
+details.mod h3{font-size:clamp(22px,2.4vw,30px)}
+details.mod .meta{font:400 12px var(--mono);color:var(--label);text-transform:uppercase;letter-spacing:.08em;text-align:right}
+details.mod .meta b{display:block;color:var(--ink);font-weight:500}
+details.mod .plus{font:400 22px var(--mono);text-align:right;transition:transform .25s;color:var(--label)}
+details.mod[open] .plus{transform:rotate(45deg)}
+.mod-body{padding:0 0 36px 76px;max-width:980px}
+.mod-body .obj{font-size:18px;color:var(--ink-2);margin-bottom:20px;max-width:64ch}
+.sessions{display:grid;gap:10px}
+.sess{display:grid;grid-template-columns:48px 1fr;gap:16px;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm)}
+.sess .num{padding-top:2px}
+.sess p{font-size:15px}
+.sess p em{font-style:normal;color:var(--muted);display:block;margin-top:6px;font-size:14px}
+.callout{margin-top:16px;font-size:14px;color:var(--ink-2);border-left:2px solid var(--accent);padding:2px 0 2px 14px;max-width:70ch}
+@media (max-width:760px){
+  details.mod summary{grid-template-columns:40px 1fr 24px;gap:12px}
+  details.mod .meta{grid-column:2;grid-row:2;text-align:left;margin-top:-6px}
+  details.mod .meta b{display:inline;margin-right:8px}
+  .mod-body{padding-left:0}
+}
+
+/* ---------- Requisitos ---------- */
+.req-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(36px,5vw,72px);display:grid;align-items:start}
+.req-list li{border-top:1px solid var(--line);grid-template-columns:56px 1fr;padding-block:22px 26px;display:grid}
+.req-list h3{margin-bottom:6px}
+.req-list p{color:var(--muted)}
+.cards{grid-template-columns:repeat(2,1fr);gap:18px;display:grid}
+.stack{display:grid;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:clamp(24px,3vw,36px);transition:border-color .3s}
+.card:hover{border-color:var(--accent)}
+.card h3{margin-bottom:16px}
+.card .eyebrow{margin-bottom:12px}
+.card li{padding:10px 0 10px 24px;position:relative;color:var(--muted);font-size:15px;border-top:1px solid var(--line)}
+.card li:first-child{border-top:0}
+.card li:before{content:"→";position:absolute;left:0;font-family:var(--mono);color:var(--accent)}
+.card.no li:before{content:"×";color:var(--orange)}
+.card .note{margin-top:16px}
+@media (max-width:860px){.req-grid,.cards{grid-template-columns:minmax(0,1fr)}}
+.more{margin-top:clamp(40px,4vw,56px)}
+.more>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:12px;font:400 12px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border:1px solid var(--line-strong);border-radius:var(--r-pill);padding:12px 18px}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary:after{content:"+";font-size:16px;transition:transform .2s}
+.more[open]>summary:after{transform:rotate(45deg)}
+.more>.cards{margin-top:24px}
+/* badges compactos */
+.badge-list{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;border-top:1px solid var(--rb-line-2)}
+.badge-row{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--rb-line-2)}
+.badge-row .b-num{font:700 34px/1 var(--rb-display);color:var(--rb-yellow)}
+.badge-row h3{font:700 18px/1.25 var(--rb-display);letter-spacing:0;color:var(--rb-cream);margin-bottom:6px}
+.badge-row p{font:500 11px/1.6 var(--rb-mono);letter-spacing:.03em;color:var(--rb-pale)}
+@media (max-width:760px){.badge-list{grid-template-columns:1fr}}
+/* proceso dentro del formulario */
+.mini-steps{margin-top:24px;border-top:1px solid var(--line)}
+.mini-steps li{display:grid;grid-template-columns:40px 1fr;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.mini-steps b{font-weight:500;display:block}
+.mini-steps span{color:var(--muted);font-size:14px}
+
+/* ---------- Credencial (bloque de sub-marca) ---------- */
+.rb{background:var(--rb-bg);color:var(--rb-cream);position:relative;overflow:hidden;border-top:1px solid var(--rb-line)}
+.rb:before{content:"";border:2px solid var(--rb-yellow);border-radius:50%;width:620px;height:620px;position:absolute;bottom:-420px;left:-300px;box-shadow:0 0 40px #ffd60a66,inset 0 0 60px #ffd60a40;opacity:.8}
+.rb .container{position:relative}
+.rb .eyebrow{color:var(--rb-yellow-2);font-family:var(--rb-mono);font-weight:500;letter-spacing:.14em}
+.rb .eyebrow:before{display:none}
+.rb h2{color:var(--rb-cream)}
+.rb .lead{color:var(--rb-text);font-family:var(--rb-body)}
+.badges{grid-template-columns:repeat(3,1fr);gap:18px;display:grid}
+.badge{border:1px solid var(--rb-line-2);border-radius:2px;padding:28px;display:flex;flex-direction:column;gap:14px;background:#ffd60a05;transition:border-color .3s}
+.badge:hover{border-color:var(--rb-yellow)}
+.badge .b-num{font:700 44px/1 var(--rb-display);color:var(--rb-yellow)}
+.badge .b-tag{font:500 11px var(--rb-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--rb-yellow-2)}
+.badge h3{font:700 20px/1.2 var(--rb-display);letter-spacing:0;color:var(--rb-cream)}
+.badge p{font:400 15px/1.5 var(--rb-body);color:var(--rb-text)}
+.badge .crit{margin-top:auto;font:500 11px/1.7 var(--rb-mono);letter-spacing:.04em;color:var(--rb-pale);border-top:1px solid var(--rb-line-2);padding-top:14px}
+@media (max-width:900px){.badges{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.badges{grid-template-columns:1fr}}
+.micro{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--rb-yellow);border-radius:2px;background:#0d0c06e6}
+.micro .l{padding:clamp(28px,4vw,48px);border-right:1px solid var(--rb-line-2)}
+.micro .l h3{font:700 clamp(28px,3.2vw,42px)/1.08 var(--rb-display);letter-spacing:0;color:var(--rb-cream);margin:6px 0 16px}
+.micro .l h3 em{font-style:normal;color:var(--rb-yellow)}
+.micro .l p{color:var(--rb-text);font-family:var(--rb-body)}
+.micro dl{padding:16px clamp(28px,4vw,48px)}
+.micro dl div{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--rb-line)}
+.micro dl div:last-child{border-bottom:0}
+.micro dt{font:500 11px var(--rb-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--rb-yellow-2);padding-top:3px}
+.micro dd{font:400 15px var(--rb-body);color:var(--rb-cream)}
+@media (max-width:860px){.micro{grid-template-columns:minmax(0,1fr)}.micro .l{border-right:0;border-bottom:1px solid var(--rb-line-2)}.micro dl div{grid-template-columns:1fr;gap:4px}}
+.facts{border-top:1px solid var(--ink);grid-template-columns:repeat(4,1fr);gap:24px;padding-block:28px 0;display:grid;margin-top:56px}
+.rb .facts{border-top-color:var(--rb-yellow)}
+.rb .facts dd{color:var(--rb-yellow)}
+.rb .facts dt{color:var(--rb-text)}
+@media (max-width:820px){.facts{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- Laboratorios ---------- */
+.grid4{grid-template-columns:repeat(4,1fr);gap:0 32px;display:grid}
+.grid4 article{border-top:1px solid var(--line);padding-block:24px 36px}
+.grid4 article:hover{border-color:var(--accent)}
+.grid4 h3{margin:4px 0 10px}
+.grid4 p{color:var(--muted);font-size:15px}
+.grid4 .tag{margin-top:14px;font:400 11px var(--mono);color:var(--label);text-transform:uppercase;letter-spacing:.08em}
+.grid4 .eyebrow:before{display:none}
+@media (max-width:980px){.grid4{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.grid4{grid-template-columns:1fr}}
+.topics{flex-wrap:wrap;gap:8px;margin-block:36px 20px;display:flex}
+.topics li{border:1px solid var(--line-strong);border-radius:var(--r-pill);font:400 12px var(--mono);padding:9px 14px;color:var(--ink-2)}
+
+/* ---------- Proceso ---------- */
+.steps{grid-template-columns:repeat(4,1fr);gap:32px;display:grid}
+.steps li{border-top:2px solid var(--accent);padding-top:20px}
+.steps h3{margin:40px 0 12px;font-size:26px}
+.steps p{color:var(--muted)}
+.dates{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:64px}
+.dates div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:24px;flex-direction:column-reverse;display:flex;gap:6px}
+.dates dd{font:500 clamp(22px,2vw,28px)/1.1 var(--display);letter-spacing:-.02em}
+.dates dt{font:400 12px var(--mono);color:var(--label);text-transform:uppercase;letter-spacing:.08em}
+@media (max-width:820px){.steps{grid-template-columns:1fr 1fr}.steps h3{margin-top:16px}.dates{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.steps,.dates{grid-template-columns:1fr}}
+
+/* ---------- Formulario ---------- */
+.form-wrap{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(36px,6vw,88px);display:grid;align-items:start}
+.form-aside{top:calc(var(--nav-space) + 32px);position:sticky}
+.form-aside .lead{margin-top:20px}
+.form-aside .card{margin-top:24px}
+@media (max-width:900px){.form-wrap{grid-template-columns:minmax(0,1fr)}.form-aside{position:static}}
+form{display:grid;gap:36px}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;min-width:0}
+legend{grid-column:1/-1;font:400 12px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--label);border-top:1px solid var(--line);padding-top:16px;margin-bottom:18px;width:100%}
+legend b{color:var(--accent);font-weight:400;margin-right:8px}
+.f{display:flex;flex-direction:column;gap:8px;min-width:0}
+.f.full{grid-column:1/-1}
+label{font-size:14px;font-weight:500;color:var(--ink-2)}
+label .req{color:var(--accent)}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=url],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:13px 14px;width:100%;transition:border-color .15s,background-color .15s}
+textarea{min-height:130px;resize:vertical}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8a8a8a 50%),linear-gradient(135deg,#8a8a8a 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 15px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:40px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--rb-yellow);background:var(--surface-2)}
+.hint{font-size:13px;color:var(--label)}
+.err{font-size:13px;color:var(--orange);display:none}
+.f.bad .err{display:block}
+.f.bad input,.f.bad select,.f.bad textarea{border-color:var(--orange)}
+.checks{display:grid;gap:12px}
+.chk{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start;font-size:15px;color:var(--muted);font-weight:400;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--rb-yellow)}
+.radios{display:flex;flex-wrap:wrap;gap:8px}
+.radios label{border:1px solid var(--line-strong);border-radius:var(--r-pill);padding:10px 16px;font-weight:500;cursor:pointer;display:flex;gap:8px;align-items:center}
+.radios input{accent-color:var(--rb-yellow)}
+.radios label:has(input:checked){border-color:var(--rb-yellow);color:var(--rb-yellow)}
+.counter{font:400 12px var(--mono);color:var(--label);text-align:right}
+.submit-row{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+@media (max-width:560px){fieldset{grid-template-columns:minmax(0,1fr)}}
+.done{display:none;background:var(--rb-bg);border:1px solid var(--rb-yellow);border-radius:2px;padding:clamp(28px,4vw,48px)}
+.done .eyebrow{color:var(--rb-yellow-2)}
+.done h3{font:700 clamp(28px,3vw,40px)/1.1 var(--rb-display);letter-spacing:0;color:var(--rb-cream);margin-bottom:14px}
+.done p{color:var(--rb-text)}
+.done .code{display:inline-block;margin-top:20px;font:500 20px var(--rb-mono);color:var(--rb-bg);background:var(--rb-yellow);padding:12px 18px;border-radius:2px;letter-spacing:.06em}
+
+/* ---------- FAQ ---------- */
+.faq{border-top:1px solid var(--ink)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:24px;padding:26px 0;font:500 clamp(19px,1.8vw,24px)/1.25 var(--display);letter-spacing:-.02em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";font:400 22px var(--mono);color:var(--accent);transition:transform .2s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq details p{padding:0 0 26px;max-width:72ch;color:var(--muted)}
+
+/* ---------- Líder ---------- */
+.leader{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:40px 72px;display:grid}
+.leader-photo{border-radius:var(--r-md);overflow:hidden;background:radial-gradient(70% 60% at 50% 40%,#2a2406,var(--rb-bg));border:1px solid var(--rb-line);aspect-ratio:1;max-height:440px;display:grid;place-items:center}
+.leader-photo img{width:100%;height:100%;object-fit:cover}
+.leader-photo .ph{font:700 120px/1 var(--rb-display);color:var(--rb-yellow);opacity:.85}
+.leader h3{letter-spacing:-.02em;margin-top:4px;font-size:clamp(40px,5vw,72px);line-height:1.02}
+.leader-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:40px;display:grid}
+.leader-stats div{border-top:1px solid var(--line);padding-top:18px}
+.leader-stats dt{font:500 clamp(40px,4vw,56px)/1 var(--display);letter-spacing:-.02em;color:var(--rb-yellow)}
+.leader-stats dd{color:var(--muted);margin-top:10px;font-size:15px;line-height:1.45}
+.leader-roles{color:var(--ink-2);margin-top:32px}
+@media (max-width:820px){.leader{grid-template-columns:minmax(0,1fr)}.leader-photo{max-height:420px}.leader-stats{grid-template-columns:minmax(0,1fr);gap:0}.leader-stats div{grid-template-columns:96px minmax(0,1fr);align-items:center;gap:16px;padding-block:16px;display:grid}.leader-stats dt{font-size:40px}.leader-stats dd{margin-top:0}}
+
+/* ---------- Contacto / footer ---------- */
+.contact-inner,.footer-inner{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:28px;display:flex}
+.contact h2{flex:1 1 320px;max-width:15em}
+.contact .note{margin-top:12px}
+.site-footer{border-top:1px solid var(--line);font:400 11px/1.6 var(--mono);padding-block:32px}
+.site-footer p{color:var(--muted)}
+.site-footer img{height:22px;width:auto}
+.site-footer .wm-text{font:700 19px/1 var(--display);letter-spacing:.02em}
+
+/* ---------- Animación de entrada ---------- */
+.reveal{opacity:0;translate:0 18px;transition:opacity .7s ease,translate .7s ease}
+.reveal.in{opacity:1;translate:0 0}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;translate:none}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Saltar al contenido</a>
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand-lockup" href="#top" aria-label="ANIA · CUBO_robotics, inicio">
+      <img src="assets/ania-wordmark-white.svg" alt="ANIA" width="115" height="22" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wm-text',textContent:'ANIA'}))">
+      <span class="sep" aria-hidden="true"></span>
+      <span class="sub">CUBO<i>_</i>robotics</span>
+    </a>
+    <button class="btn btn--ghost menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+    <div id="menu" class="menu">
+      <nav class="site-nav" aria-label="Principal">
+        <a href="#programa">Programa</a>
+        <a href="#curriculo">Currículo</a>
+        <a href="#requisitos">Requisitos</a>
+        <a href="#credencial">Credencial</a>
+        <a href="#faq">Preguntas</a>
+      </nav>
+      <a class="brand-btn brand-btn--yellow" href="#postular">Postular <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <span class="hero-ring" aria-hidden="true"></span><span class="hero-ring r2" aria-hidden="true"></span>
+  <div class="container hero-inner">
+    <p class="eyebrow">IA física · Robótica · Cohorte piloto 2027</p>
+    <h1 class="rb-wordmark">
+      <img src="assets/cubo-robotics-wordmark-cream.svg" alt="CUBO_robotics" width="460" height="211" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:'CUBO<i>_</i>robotics'}))">
+    </h1>
+    <p class="tagline">De los primeros principios a la <em>IA física.</em></p>
+    <p class="lead">En 11 semanas pasas de entender qué es una articulación a entrenar tu propia política de control y ejecutarla en una máquina real. Un programa público de ANIA, gratuito para todas las personas admitidas.</p>
+    <ul class="chips" aria-label="Ejes del programa">
+      <li>Convocatoria abierta</li><li>Fundamentos</li><li>Seguridad</li><li>Robótica industrial</li><li>Physical AI</li>
+    </ul>
+    <div class="ctas">
+      <a class="brand-btn brand-btn--yellow" href="#postular">Postular a la cohorte piloto <span aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href="#curriculo">Ver las 11 semanas</a>
+    </div>
+    <dl class="stats">
+      <div><dt>Semanas</dt><dd>11</dd></div>
+      <div><dt>Carga total</dt><dd>84 h</dd></div>
+      <div><dt>Presenciales</dt><dd>44 h</dd></div>
+      <div><dt>Badges verificables</dt><dd>6</dd></div>
+      <div><dt>Plazas por cohorte</dt><dd>24</dd></div>
+      <div><dt>Costo para ti</dt><dd>$0</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- PROGRAMA -->
+<section class="band dark" id="programa" aria-labelledby="programa-title">
+  <div class="container">
+    <div class="split">
+      <div class="sticky">
+        <p class="eyebrow">El programa</p>
+        <h2 id="programa-title">La vertical de robótica de CUBO_ai.</h2>
+        <p class="lead">CUBO_robotics forma talento para los Núcleos de Investigación Aplicada (NIA) en robótica y para la Free Robot Zone, con prototipadores formados en El Salvador.</p>
+      </div>
+      <div class="pillars">
+        <article class="reveal"><p class="eyebrow">01 / 03 · Método</p><h3>Simulación y hardware desde la semana 1</h3><p>Cada competencia se aprende primero en simulación, a costo casi cero, y luego se valida en robots físicos en la Free Robot Zone.</p></article>
+        <article class="reveal"><p class="eyebrow">02 / 03 · Orden</p><h3>Robótica industrial antes que Physical AI</h3><p>Empiezas con tecnología madura y empleable en manufactura y ensamble, y terminas en la frontera científica. Si te retiras en la semana 6, ya te llevas una competencia industrial.</p></article>
+        <article class="reveal"><p class="eyebrow">03 / 03 · Credencial</p><h3>Badges apilables y verificables</h3><p>Cada badge es una unidad con valor laboral propia, emitida en un estándar abierto. No es una constancia de asistencia.</p></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CURRÍCULO -->
+<section class="band theme-light" id="curriculo" aria-labelledby="curriculo-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Currículo</p>
+      <h2 id="curriculo-title">Seis módulos. Un proyecto final. Once semanas.</h2>
+      <p class="lead">Una sesión presencial de 4 horas por semana (44 h) más 40 horas de trabajo autónomo guiado y evaluado en paralelo, unas 3.6 h por semana en la plataforma CUBO_ai.</p>
+    </div>
+    <div class="timeline" aria-hidden="true">
+      <div class="wk">S1 · M1</div><div class="wk">S2 · M2</div><div class="wk">S3</div><div class="wk hw">S4 · M3</div><div class="wk hw">S5</div><div class="wk hw">S6</div><div class="wk hw">S7 · M4</div><div class="wk hw">S8 · M5</div><div class="wk hw">S9 · M6</div><div class="wk">S10</div><div class="wk cp">S11 · Demo</div>
+    </div>
+    <div class="timeline-key" aria-hidden="true"><span>Simulación y fundamentos</span><span class="k-hw">Práctica con hardware real</span></div>
+    <div class="mods" id="mods"></div>
+  </div>
+</section>
+
+<!-- REQUISITOS -->
+<section class="band dark" id="requisitos" aria-labelledby="req-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Requisitos</p>
+      <h2 id="req-title">Lo que necesitas para postular.</h2>
+      <p class="lead">No necesitas saber programar. Necesitas bases de matemática, ganas de trabajar con las manos y compromiso con unas 7.6 horas de aprendizaje por semana.</p>
+    </div>
+    <div class="req-grid">
+      <ol class="req-list">
+        <li class="reveal"><span class="num">01</span><div><h3>Tener 18 años o más</h3><p>Edad mínima según la especificación pública del programa.</p></div></li>
+        <li class="reveal"><span class="num">02</span><div><h3>Matemática de bachillerato</h3><p>Álgebra, trigonometría y geometría vectorial básica.</p></div></li>
+        <li class="reveal"><span class="num">03</span><div><h3>Alfabetización digital</h3><p>Manejo cómodo de una computadora. No se requiere programación previa: el Módulo 2 incluye nivelación en Python.</p></div></li>
+        <li class="reveal"><span class="num">04</span><div><h3>Disponibilidad de tiempo</h3><p>Una sesión presencial de 4 h cada semana durante 11 semanas (mínimo 80% de asistencia por módulo) y 40 h de trabajo autónomo evaluado.</p></div></li>
+        <li class="reveal"><span class="num">05</span><div><h3>Aceptar el perfil de salida</h3><p>Al inscribirte aceptas el alcance declarado del programa, con sus exclusiones explícitas.</p></div></li>
+      </ol>
+      <div class="stack">
+        <div class="card reveal">
+          <p class="eyebrow no-dot">Rutas de admisión</p>
+          <h3>¿Quién puede postular?</h3>
+          <ul>
+            <li>Egresados de CUBO_ai general</li>
+            <li>Estudiantes de bachillerato técnico e institutos tecnológicos</li>
+            <li>Estudiantes de ingeniería en los primeros años de universidad</li>
+            <li>Personal técnico de empresas ancla, nominado por su empleador</li>
+          </ul>
+        </div>
+        <div class="card reveal">
+          <p class="eyebrow no-dot">Criterios de inclusión</p>
+          <h3>Así seleccionamos</h3>
+          <ul>
+            <li>Cuota mínima de participación femenina, definida por el Talent Board de CUBO_ai</li>
+            <li>Plazas reservadas para nodos regionales fuera del área metropolitana de San Salvador</li>
+            <li>Gratuidad permanente: matrícula, actividades y certificación sin costo en ninguna etapa</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <details class="more">
+    <summary>Ver perfil de salida y alcance del programa</summary>
+    <div class="cards">
+      <div class="card reveal">
+        <p class="eyebrow no-dot">Perfil de salida</p>
+        <h3>Al terminar serás capaz de</h3>
+        <ul>
+          <li>Clasificar sistemas robóticos y aplicar protocolos de seguridad dentro de una celda</li>
+          <li>Programar en Python y estructurar aplicaciones en ROS 2</li>
+          <li>Resolver cinemática directa e inversa de manipuladores de hasta 3 GDL y generar trayectorias</li>
+          <li>Operar y programar robots industriales y colaborativos con teach pendant, programación offline y gemelos digitales</li>
+          <li>Hacer mantenimiento preventivo básico y diagnóstico de primera línea bajo supervisión</li>
+          <li>Integrar visión artificial en un ciclo de trabajo robótico</li>
+          <li>Operar plataformas móviles y cuadrúpedas, y simular humanoides</li>
+          <li>Entrenar una política de control con aprendizaje por refuerzo y evaluar su transferencia al mundo físico</li>
+          <li>Documentar, presentar y defender un prototipo ante un jurado técnico</li>
+        </ul>
+      </div>
+      <div class="card no reveal">
+        <p class="eyebrow no-dot">Alcance honesto</p>
+        <h3>Lo que el programa no incluye</h3>
+        <ul>
+          <li>Intervención autónoma en instalaciones industriales</li>
+          <li>Reparaciones eléctricas en equipos energizados</li>
+          <li>Reparación mecánica avanzada</li>
+          <li>Modificación de sistemas de seguridad</li>
+          <li>Servicio autorizado por fabricante</li>
+          <li>Ingeniería certificable de seguridad funcional</li>
+          <li>Desarrollo de arquitecturas de deep learning desde cero</li>
+        </ul>
+        <p class="note">Formamos operadores-prototipadores, no ingenieros en robótica. La credencial no reemplaza títulos de ingeniería ni certificaciones de fabricante.</p>
+      </div>
+    </div>
+    </details>
+  </div>
+</section>
+
+<!-- CREDENCIAL -->
+<section class="band rb" id="credencial" aria-labelledby="cred-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Badges y microcredencial</p>
+      <h2 id="cred-title">Seis badges. Una microcredencial.</h2>
+      <p class="lead">Emitidas bajo Open Badges 3.0 (1EdTech): cualquier empleador puede verificarlas criptográficamente sin contactar a ANIA, y quedan en tu propia billetera de credenciales. Los badges 1 a 3 ya son, por sí solos, una credencial en operación y programación de robots industriales.</p>
+    </div>
+    <div class="badge-list" id="badges"></div>
+    <div class="micro reveal">
+      <div class="l">
+        <p class="eyebrow">Microcredencial terminal · Nivel 1</p>
+        <h3>Prototipador en Robótica y <em>Physical AI</em></h3>
+        <p>Se otorga solo al completar los seis badges y aprobar el proyecto integrador ante un jurado con al menos un evaluador externo.</p>
+      </div>
+      <dl>
+        <div><dt>Horas acreditadas</dt><dd>84 h (44 presenciales + 40 autónomas evaluadas)</dd></div>
+        <div><dt>Emisor</dt><dd>ANIA, a través de CUBO_ai / CUBO_robotics</dd></div>
+        <div><dt>Co-emisión</dt><dd>Universidad ancla y, cuando aplique, la empresa ancla del proyecto</dd></div>
+        <div><dt>Vigencia</dt><dd>3 años, renovable con una actividad de actualización</dd></div>
+        <div><dt>Alcance</dt><dd>Prototipado y operación supervisada</dd></div>
+      </dl>
+    </div>
+    <p class="note" style="margin-top:24px;color:var(--rb-text)">Evaluación: prácticas por módulo 50% · proyecto integrador 25% · trabajo autónomo 15% · participación 10%. Nota mínima por módulo: 70, con una reposición permitida (excepto la inducción de seguridad).</p>
+  </div>
+</section>
+
+<!-- LABORATORIOS -->
+<section class="band dark" id="laboratorios" aria-labelledby="labs-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Laboratorios</p>
+      <h2 id="labs-title">Primero en simulación. Después en la máquina real.</h2>
+      <p class="lead">Un stack de simulación en cuatro niveles permite llevar los módulos 1, 2 y 4 a nodos regionales con equipo de gama media. En cada nivel hay al menos una alternativa de código abierto.</p>
+    </div>
+    <div class="grid4">
+      <article class="reveal"><p class="num">Nivel 0 · M1, M2</p><h3>Webots</h3><p>Primer contacto y robots móviles.</p><p class="tag">Laptop estándar · Open source</p></article>
+      <article class="reveal"><p class="num">Nivel 1 · M2, M4, M5</p><h3>Gazebo + ROS 2</h3><p>Arquitectura distribuida y navegación.</p><p class="tag">GPU integrada · Open source</p></article>
+      <article class="reveal"><p class="num">Nivel 2 · M3</p><h3>RoboDK, RobotStudio, ROBOGUIDE, URSim</h3><p>Celda industrial y gemelo digital.</p><p class="tag">GPU dedicada · Licencias educativas</p></article>
+      <article class="reveal"><p class="num">Nivel 3 · M5, M6</p><h3>Isaac Sim + Isaac Lab, MuJoCo</h3><p>Humanoides, aprendizaje por refuerzo y sim-to-real.</p><p class="tag">GPU RTX · Infraestructura ANIA</p></article>
+    </div>
+    <p class="note" style="margin-top:20px">Hardware: cobots, celda industrial, manipuladores ROS 2, plataformas móviles, cuadrúpedo y humanoide compartido, en la Free Robot Zone y laboratorios aliados.</p>
+    <div class="leader" style="margin-top:clamp(56px,6vw,88px);padding-top:clamp(56px,6vw,88px);border-top:1px solid var(--line)">
+      <div class="leader-photo">
+        <img src="assets/cubo-robotics-arm.webp" alt="Un brazo robótico colaborativo." width="1000" height="1500" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'_'}))">
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">Dirigido por</p>
+        <h3 id="leader-title">Dr. Manuel Cardona</h3>
+        <dl class="leader-stats">
+          <div><dt>1.º</dt><dd>salvadoreño con doctorado en Automatización y Robótica (UPM, Madrid)</dd></div>
+          <div><dt>180+</dt><dd>artículos de investigación indexados en Scopus</dd></div>
+          <div><dt>20+</dt><dd>años investigando, construyendo y enseñando robótica</dd></div>
+        </dl>
+        <p class="leader-roles">Fundador de SARA Robotics · Cofundador de STEAM Robotics Academy · Asesor estratégico de ANIA</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FORMULARIO -->
+<section class="band dark" id="postular" aria-labelledby="apply-title">
+  <div class="container">
+    <div class="form-wrap">
+      <aside class="form-aside">
+        <p class="eyebrow">Postulación</p>
+        <h2 id="apply-title">Postula a la cohorte piloto 2027.</h2>
+        <p class="lead">Ten a mano tu DUI o documento de identidad y tu último grado académico. Piensa también en un problema real que te gustaría resolver con un robot.</p>
+        <ol class="mini-steps">
+          <li><span class="num">01</span><div><b>Postula en línea</b><span>Unos 10 minutos. Revisamos solo este formulario en la primera etapa.</span></div></li>
+          <li><span class="num">02</span><div><b>Revisión de perfil</b><span>Requisitos y criterios de inclusión del Talent Board.</span></div></li>
+          <li><span class="num">03</span><div><b>Diagnóstico inicial</b><span>Matemática base. No te descarta por no programar.</span></div></li>
+          <li><span class="num">04</span><div><b>Confirmación</b><span>Resultado por correo e inicio de clases en enero de 2027.</span></div></li>
+        </ol>
+        <p class="note" style="margin-top:16px">Tus datos se usan solo para la selección de CUBO_robotics y para estadísticas agregadas de inclusión.</p>
+      </aside>
+
+      <div>
+        <form id="applyForm" novalidate>
+          <fieldset>
+            <legend><b>01</b>Datos personales</legend>
+            <div class="f"><label for="nombre">Nombres <span class="req">*</span></label><input id="nombre" name="nombre" type="text" autocomplete="given-name" required><span class="err">Escribe tu nombre.</span></div>
+            <div class="f"><label for="apellido">Apellidos <span class="req">*</span></label><input id="apellido" name="apellido" type="text" autocomplete="family-name" required><span class="err">Escribe tus apellidos.</span></div>
+            <div class="f"><label for="email">Correo electrónico <span class="req">*</span></label><input id="email" name="email" type="email" autocomplete="email" required><span class="err">Escribe un correo válido.</span></div>
+            <div class="f"><label for="tel">Teléfono / WhatsApp <span class="req">*</span></label><input id="tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="7000-0000" required><span class="err">Escribe un teléfono de contacto.</span></div>
+            <div class="f"><label for="nac">Fecha de nacimiento <span class="req">*</span></label><input id="nac" name="nacimiento" type="date" autocomplete="bday" required><span class="err">Debes tener 18 años o más.</span></div>
+            <div class="f"><label for="dui">DUI o documento de identidad <span class="req">*</span></label><input id="dui" name="documento" type="text" placeholder="00000000-0" required><span class="err">Escribe tu número de documento.</span></div>
+            <div class="f"><label for="genero">Género</label>
+              <select id="genero" name="genero"><option value="">Prefiero no decir</option><option>Mujer</option><option>Hombre</option><option>No binario</option><option>Otro</option></select>
+              <span class="hint">Se usa para la cuota de participación femenina.</span></div>
+            <div class="f"><label for="depto">Departamento de residencia <span class="req">*</span></label>
+              <select id="depto" name="departamento" required>
+                <option value="">Selecciona…</option>
+                <option>Ahuachapán</option><option>Cabañas</option><option>Chalatenango</option><option>Cuscatlán</option><option>La Libertad</option><option>La Paz</option><option>La Unión</option><option>Morazán</option><option>San Miguel</option><option>San Salvador</option><option>San Vicente</option><option>Santa Ana</option><option>Sonsonate</option><option>Usulután</option>
+              </select><span class="err">Selecciona tu departamento.</span></div>
+            <div class="f full"><label for="municipio">Municipio / distrito</label><input id="municipio" name="municipio" type="text" autocomplete="address-level2"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend><b>02</b>Ruta de admisión y formación</legend>
+            <div class="f full"><label for="ruta">¿Por qué ruta postulas? <span class="req">*</span></label>
+              <select id="ruta" name="ruta" required>
+                <option value="">Selecciona…</option>
+                <option value="cubo_ai">Egresado/a de CUBO_ai general</option>
+                <option value="tecnico">Estudiante de bachillerato técnico o instituto tecnológico</option>
+                <option value="universidad">Estudiante de ingeniería (primeros años)</option>
+                <option value="empresa">Personal técnico nominado por una empresa ancla</option>
+                <option value="otro">Otro perfil</option>
+              </select><span class="err">Selecciona una ruta.</span></div>
+            <div class="f"><label for="inst">Institución o empresa <span class="req">*</span></label><input id="inst" name="institucion" type="text" autocomplete="organization" required><span class="err">Escribe tu institución o empresa.</span></div>
+            <div class="f"><label for="carrera">Carrera, especialidad o puesto</label><input id="carrera" name="carrera" type="text"></div>
+            <div class="f full" id="empresaWrap" hidden><label for="nominador">Nombre y correo de quien te nomina en la empresa <span class="req">*</span></label><input id="nominador" name="nominador" type="text"><span class="err">Indica quién te nomina.</span></div>
+            <div class="f full"><label>Nivel de programación</label>
+              <div class="radios" role="radiogroup">
+                <label><input type="radio" name="programacion" value="ninguno" checked> Ninguno</label>
+                <label><input type="radio" name="programacion" value="basico"> Básico</label>
+                <label><input type="radio" name="programacion" value="intermedio"> Intermedio</label>
+                <label><input type="radio" name="programacion" value="avanzado"> Avanzado</label>
+              </div><span class="hint">No es requisito: el Módulo 2 nivela en Python.</span></div>
+            <div class="f full"><label>Experiencia previa (marca las que apliquen)</label>
+              <div class="checks">
+                <label class="chk"><input type="checkbox" name="exp" value="arduino"> Electrónica, Arduino o microcontroladores</label>
+                <label class="chk"><input type="checkbox" name="exp" value="industrial"> Trabajo en planta, manufactura o mantenimiento</label>
+                <label class="chk"><input type="checkbox" name="exp" value="ros"> ROS, simuladores o robótica educativa</label>
+                <label class="chk"><input type="checkbox" name="exp" value="ia"> Machine learning o visión por computadora</label>
+              </div></div>
+          </fieldset>
+
+          <fieldset>
+            <legend><b>03</b>Motivación</legend>
+            <div class="f full"><label for="motivo">¿Por qué quieres entrar a CUBO_robotics? <span class="req">*</span></label><textarea id="motivo" name="motivacion" maxlength="1200" required placeholder="Cuéntanos qué te mueve y qué harías con lo aprendido."></textarea><div class="counter" data-for="motivo">0 / 1200</div><span class="err">Cuéntanos tu motivación (mínimo 80 caracteres).</span></div>
+            <div class="f full"><label for="problema">Un problema real que te gustaría resolver con un robot</label><textarea id="problema" name="problema" maxlength="800" placeholder="Puede ser de tu comunidad, tu trabajo o una industria salvadoreña."></textarea><div class="counter" data-for="problema">0 / 800</div></div>
+            <div class="f full"><label for="link">Portafolio, GitHub o LinkedIn (opcional)</label><input id="link" name="enlace" type="url" placeholder="https://"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend><b>04</b>Compromisos</legend>
+            <div class="f full checks">
+              <label class="chk"><input type="checkbox" name="c_horario" required> Puedo asistir a una sesión presencial de 4 horas cada semana durante 11 semanas y completar 40 horas de trabajo autónomo.</label>
+              <label class="chk"><input type="checkbox" name="c_perfil" required> Leí y acepto el perfil de salida y sus exclusiones: el programa forma operadores-prototipadores bajo supervisión, no ingenieros en robótica.</label>
+              <label class="chk"><input type="checkbox" name="c_seguridad" required> Entiendo que sin aprobar la inducción de seguridad (Badge 1) no podré operar equipo físico.</label>
+              <label class="chk"><input type="checkbox" name="c_datos" required> Autorizo el uso de mis datos para el proceso de selección.</label>
+              <span class="err" id="chkErr">Debes aceptar los cuatro compromisos.</span>
+            </div>
+          </fieldset>
+
+          <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
+            <label for="website">No llenar este campo</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="submit-row">
+            <button type="submit" class="brand-btn brand-btn--yellow" id="sendBtn">Enviar postulación <span aria-hidden="true">→</span></button>
+            <span class="hint" id="formMsg" role="status"></span>
+          </div>
+        </form>
+
+        <div class="done" id="done" tabindex="-1">
+          <p class="eyebrow no-dot">Postulación recibida</p>
+          <h3>Gracias. Ya estás en el proceso.</h3>
+          <p>Te escribiremos al correo que indicaste con los siguientes pasos y la fecha del diagnóstico inicial. Guarda tu código de postulación:</p>
+          <div class="code" id="appCode">CR27-0000</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="band theme-light" id="faq" aria-labelledby="faq-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Preguntas frecuentes</p>
+      <h2 id="faq-title">Lo que más nos preguntan.</h2>
+      <p class="lead">¿Otra duda? Escríbenos a <a href="mailto:ania@ania.gob.sv?subject=CUBO_robotics%20%C2%B7%20Consulta" style="color:var(--accent);text-decoration:underline">ania@ania.gob.sv</a>.</p>
+    </div>
+    <div class="faq">
+      <details><summary>¿Tiene algún costo?</summary><p>No. La matrícula, las actividades obligatorias y la certificación son permanentemente gratuitas para todas las personas admitidas. Durante las sesiones presenciales se provee alimentación.</p></details>
+      <details><summary>¿Necesito saber programar?</summary><p>No. Necesitas álgebra y trigonometría de bachillerato. El Módulo 2 incluye nivelación en Python desde cero, y la cinemática inversa se aborda primero de forma geométrica y visual.</p></details>
+      <details><summary>¿Voy a tocar un robot industrial real?</summary><p>Sí, desde el Módulo 3 y siempre después de aprobar la inducción de seguridad: programación con teach pendant, programación offline y puesta en marcha supervisada del programa en el equipo físico.</p></details>
+      <details><summary>¿Qué pasa si tengo que dejar el programa a la mitad?</summary><p>Conservas todos los badges que hayas obtenido. Los badges 1 a 3 juntos son una credencial verificable en operación y programación de robots industriales.</p></details>
+      <details><summary>¿Dónde son las clases?</summary><p>Las sesiones presenciales se realizan en la Free Robot Zone y en laboratorios aliados. Los módulos de simulación están diseñados para poder llevarse a nodos regionales. La sede exacta se confirma a las personas admitidas.</p></details>
+      <details><summary>¿Qué sigue después del Nivel 1?</summary><p>La especialización de Nivel 2, asistencia de investigación en un NIA, residencia en la Free Robot Zone, la universidad o empleo especializado. Los mejores proyectos del Demo Day entran a la ruta de exploración del ciclo nacional de I+D+i.</p></details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <img src="assets/ania-wordmark-white.svg" alt="ANIA" width="115" height="22" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wm-text',textContent:'ANIA'}))">
+    <p>CUBO_robotics · Nivel 1 · Cohorte piloto 2027</p>
+    <p>© 2026 ANIA · Agencia Nacional de Inteligencia Artificial · El Salvador</p>
+  </div>
+</footer>
+
+<script>
+/* ---------- Datos ---------- */
+const MODS = [
+  {c:"M1",t:"Fundamentos de robótica y seguridad",w:"Semana 1",h:"4 h",b:"Badge 1",
+   o:"Entender qué es un robot, cómo se clasifica y en qué condiciones puedes acercarte a uno con seguridad.",
+   s:[["S1","Definición y taxonomía (ISO 8373). Anatomía: eslabones, articulaciones, grados de libertad, efector final. El ecosistema nacional: ANIA, Free Robot Zone, NIA.","Identificar grados de libertad y espacio de trabajo en un robot de escritorio y un modelo 3D."],
+      ["S2","Actuadores (servo, paso a paso, neumático), transmisión, sensores propioceptivos y exteroceptivos. Repetibilidad vs. exactitud.","Primer programa en simulación: robot móvil diferencial en Webots."],
+      ["S3","Seguridad robótica: riesgos mecánicos, zonas, paro de emergencia, enclavamientos y resguardos. ISO 10218-1/-2 e ISO/TS 15066.","Inducción certificada de seguridad en laboratorio. Evaluación teórica y práctica."]],
+   n:"La inducción de seguridad es la llave de acceso al hardware. Sin el Badge 1 nadie opera equipo físico. Sin excepciones."},
+  {c:"M2",t:"Programación y control de robots",w:"Semanas 2–3",h:"8 h",b:"Badge 2",
+   o:"La base de programación y la matemática mínima para describir y comandar el movimiento de un manipulador.",
+   s:[["S4","Python aplicado: estructuras de datos, control de flujo, funciones, NumPy para álgebra vectorial y matricial.","Nivelación guiada con ejercicios de geometría de robots."],
+      ["S5","Arquitectura ROS 2: nodos, topics, servicios, acciones y launch files.","Controlar un robot móvil en Gazebo con nodos propios."],
+      ["S6","Transformaciones homogéneas, Denavit–Hartenberg simplificado. Cinemática directa e inversa para manipuladores planos de 2 y 3 GDL.","Solución en papel, implementación en Python y verificación en simulación."],
+      ["S7","Generación de trayectorias, perfiles de velocidad, control por retroalimentación y sintonización PID.","Trayectoria continua en un manipulador simulado; medición del error de seguimiento."]]},
+  {c:"M3",t:"Robótica industrial y la celda robótica",w:"Semanas 4–6",h:"12 h",b:"Badge 3",
+   o:"Operar y programar con seguridad robots industriales y colaborativos, ejecutar una aplicación offline y en equipo físico, y hacer mantenimiento preventivo básico bajo supervisión.",
+   s:[["S8","Morfologías: articulado, SCARA, delta, cartesiano, colaborativo. Anatomía de la celda: controlador, teach pendant, E/S, PLC, HMI, seguridad perimetral.","Recorrido técnico por una celda real; lectura del diagrama."],
+      ["S9","Marcos de referencia: base, herramienta, pieza, usuario. Jogging, enseñanza de puntos, instrucciones de movimiento.","Hardware físico: programación de un cobot con teach pendant; pick-and-place."],
+      ["S10","Programación offline y gemelo digital: simulación de ciclo, colisiones, singularidades, post-procesado a código nativo.","Construir la celda en un simulador offline y generar código."],
+      ["S11","Paletizado, carga de máquinas y ensamble. Mantenimiento preventivo: inspección, limpieza, conexiones y desgaste, bitácoras.","Optimización de tiempo de ciclo; inspección supervisada con checklist del fabricante."],
+      ["S12","Del programa simulado al robot real. Interpretación de alarmas, diagnóstico de primera línea, escalamiento, calibración y puesta en marcha segura.","Ejecución validada en hardware. Evaluación práctica y formulación del proyecto integrador."]],
+   n:"El módulo con más horas: tiene el retorno laboral más inmediato y exige más práctica en hardware real."},
+  {c:"M4",t:"Percepción robótica y visión artificial",w:"Semana 7",h:"4 h",b:"Badge 4",
+   o:"Cerrar el lazo entre percepción y acción.",
+   s:[["S13","Cámaras RGB y RGB-D, LiDAR, encoders, sensores fuerza-torque. Calibración intrínseca y concepto mano-ojo.","Captura y calibración con cámara de profundidad en la celda."],
+      ["S14","Visión clásica con OpenCV: espacios de color, segmentación, contornos, pose 2D de una pieza.","Localizar piezas y convertir a coordenadas del robot."],
+      ["S15","Detección con modelos preentrenados, inferencia en el borde. Latencia vs. exactitud.","El robot recoge la pieza donde la visión la detecta."]]},
+  {c:"M5",t:"Sistemas móviles, cuadrúpedos y humanoides",w:"Semana 8",h:"4 h",b:"Badge 5",
+   o:"Entender la locomoción y operar plataformas bajo supervisión. Es un módulo de exposición y operación, no de desarrollo.",
+   s:[["S16","Robots móviles con ruedas: cinemática diferencial, odometría, SLAM y navegación autónoma.","Navegación autónoma en simulación y en una plataforma real."],
+      ["S17","Locomoción con patas: centro de masa, polígono de soporte, ZMP, patrones de marcha, control de balance.","Operación de un cuadrúpedo: teleoperación y terreno irregular."],
+      ["S18","Arquitectura humanoide: cadenas cinemáticas, manipulación bimanual, aprendizaje por demostración. Estado del arte y límites reales.","Simulación de humanoide (Isaac Sim o MuJoCo) y demostración en plataforma compartida."]]},
+  {c:"M6",t:"Physical AI y transferencia sim-to-real",w:"Semanas 9–10",h:"8 h",b:"Badge 6",
+   o:"Pasar del control programado a políticas aprendidas, con criterio sobre sus límites.",
+   s:[["S19","Qué es y qué no es Physical AI. Aprendizaje por refuerzo, por imitación y modelos visión-lenguaje-acción.","Comparar una solución programada y una aprendida para el mismo problema."],
+      ["S20","Entrenamiento en simulación: entornos, función de recompensa, domain randomization, paralelización en GPU.","Correr un entrenamiento en Isaac Lab e interpretar curvas de aprendizaje."],
+      ["S21","La brecha sim-to-real, mitigación y evaluación de seguridad de una política. Ética y gobernanza de sistemas físicos autónomos.","Despliegue supervisado de una política en una plataforma física."]]},
+  {c:"CP",t:"Proyecto integrador y Demo Day",w:"Semana 11",h:"4 h",b:"Microcredencial",
+   o:"En equipos de 3 a 4 personas desarrollas una solución robótica a un problema real, idealmente propuesto por una empresa ancla o una institución pública.",
+   s:[["Entrega","Prototipo funcional (físico o simulación de alta fidelidad), repositorio de código documentado, informe técnico de 6–10 páginas y presentación de 8 minutos.",""],
+      ["Jurado","Una persona de ANIA, una investigadora o investigador de un NIA en robótica y una persona del sector privado.",""]],
+   n:"El proyecto se formula en la semana 6 y se desarrolla con mentoría. Los mejores entran a la ruta de exploración del ciclo nacional de I+D+i."}
+];
+const BADGES = [
+  ["Fundamentos de robótica y seguridad","Clasifica sistemas robóticos y aplica protocolos de seguridad en celda.","≥80% asistencia · teoría ≥70 · inducción de seguridad aprobada sin excepción"],
+  ["Programación y control de robots (ROS 2)","Programa aplicaciones robóticas y resuelve cinemática de manipuladores simples.","≥80% asistencia · 3 ejercicios de código funcionales · práctica ≥70"],
+  ["Operación y programación de robots industriales","Programa una celda robótica offline y en hardware real.","≥80% asistencia · programa validado en simulación y ejecutado en robot físico · práctica ≥70"],
+  ["Percepción robótica y visión artificial","Integra visión artificial en un ciclo de trabajo robótico.","≥80% asistencia · aplicación percepción-acción funcional · práctica ≥70"],
+  ["Sistemas móviles, cuadrúpedos y humanoides","Opera plataformas de locomoción y explica sus principios.","≥80% asistencia · operación supervisada aprobada · informe técnico ≥70"],
+  ["Physical AI y sim-to-real","Entrena una política en simulación y evalúa su transferencia física.","≥80% asistencia · entrenamiento ejecutado y documentado · análisis sim-to-real ≥70"]
+];
+
+/* ---------- Render ---------- */
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("mods").innerHTML = MODS.map((m,i)=>`
+<details class="mod">
+  <summary>
+    <span class="code">${m.c}</span>
+    <h3>${esc(m.t)}</h3>
+    <span class="meta"><b>${m.w} · ${m.h}</b>${m.b}</span>
+    <span class="plus" aria-hidden="true">+</span>
+  </summary>
+  <div class="mod-body">
+    <p class="obj">${esc(m.o)}</p>
+    <div class="sessions">${m.s.map(s=>`<div class="sess"><span class="num">${s[0]}</span><p>${esc(s[1])}${s[2]?`<em>Práctica: ${esc(s[2])}</em>`:""}</p></div>`).join("")}</div>
+    ${m.n?`<p class="callout">${esc(m.n)}</p>`:""}
+  </div>
+</details>`).join("");
+document.getElementById("badges").innerHTML = BADGES.map((b,i)=>`
+<div class="badge-row"><span class="b-num">0${i+1}</span><div><h3>${b[0]}</h3><p>${b[2]}</p></div></div>`).join("");
+
+/* ---------- Menú móvil ---------- */
+const toggle=document.querySelector(".menu-toggle"), menu=document.getElementById("menu");
+toggle.addEventListener("click",()=>{const o=menu.classList.toggle("open");toggle.setAttribute("aria-expanded",o);});
+menu.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{menu.classList.remove("open");toggle.setAttribute("aria-expanded","false");}));
+
+/* ---------- Entrada al hacer scroll ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+
+/* ---------- Formulario ---------- */
+const form=document.getElementById("applyForm");
+const ruta=document.getElementById("ruta"), empWrap=document.getElementById("empresaWrap"), nom=document.getElementById("nominador");
+ruta.addEventListener("change",()=>{const on=ruta.value==="empresa";empWrap.hidden=!on;nom.required=on;});
+document.querySelectorAll(".counter").forEach(c=>{const t=document.getElementById(c.dataset.for);const max=t.maxLength;const u=()=>c.textContent=`${t.value.length} / ${max}`;t.addEventListener("input",u);u();});
+function age(d){const b=new Date(d+"T00:00:00");if(isNaN(b))return -1;const n=new Date();let a=n.getFullYear()-b.getFullYear();const m=n.getMonth()-b.getMonth();if(m<0||(m===0&&n.getDate()<b.getDate()))a--;return a;}
+function validate(){
+  let first=null;
+  form.querySelectorAll(".f").forEach(f=>f.classList.remove("bad"));
+  const mark=el=>{const f=el.closest(".f");if(f)f.classList.add("bad");if(!first)first=el;};
+  form.querySelectorAll("input[required]:not([type=checkbox]),select[required],textarea[required]").forEach(el=>{if(!el.value.trim()||!el.checkValidity())mark(el);});
+  const nac=document.getElementById("nac"); if(nac.value&&age(nac.value)<18)mark(nac);
+  const mot=document.getElementById("motivo"); if(mot.value.trim().length<80)mark(mot);
+  const link=document.getElementById("link"); if(link.value&&!link.checkValidity())mark(link);
+  const chks=[...form.querySelectorAll("input[type=checkbox][required]")]; const chkErr=document.getElementById("chkErr");
+  if(chks.some(c=>!c.checked)){chkErr.style.display="block";if(!first)first=chks.find(c=>!c.checked);}else chkErr.style.display="none";
+  return first;
+}
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const bad=validate(); const msg=document.getElementById("formMsg");
+  if(bad){bad.focus();msg.textContent="Revisa los campos marcados.";return;}
+  const fd=new FormData(form); const data={};
+  for(const [k,v] of fd.entries()){ if(data[k]!==undefined){data[k]=[].concat(data[k],v);} else data[k]=v; }
+  data.enviado=new Date().toISOString(); data.programa="CUBO_robotics · Cohorte piloto 2027";
+  const code="CR27-"+Math.random().toString(36).slice(2,6).toUpperCase(); data.codigo=code;
+  const btn=document.getElementById("sendBtn"); btn.disabled=true; msg.textContent="Enviando…";
+  const ep=(window.CUBO_CONFIG||{}).FORM_ENDPOINT;
+  try{
+    if(ep){
+      // text/plain evita el preflight CORS, que Apps Script no responde.
+      const r=await fetch(ep,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data),redirect:"follow"});
+      if(!r.ok)throw new Error(r.status);
+      const res=await r.json().catch(()=>({ok:false}));
+      if(!res.ok){ if(res.error){msg.textContent=res.error;btn.disabled=false;return;} throw new Error("respuesta inválida"); }
+    }else{
+      console.info("[CUBO_robotics] Modo demostración: FORM_ENDPOINT vacío, la postulación no se envió.",data);
+    }
+    document.getElementById("appCode").textContent=code;
+    form.style.display="none"; const d=document.getElementById("done"); d.style.display="block"; d.focus();
+  }catch(err){
+    msg.textContent="No pudimos enviar tu postulación. Intenta de nuevo en unos minutos.";
+    btn.disabled=false;
+  }
+});
+</script>
+</body>
+</html>

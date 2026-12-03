@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 22" width="92" height="22" role="img" aria-label="ANIA">
+  <g fill="#f4f4f2">
+    <!-- Λ -->
+    <path d="M0 22 8.2 0h5.1L21.5 22h-4.6L10.75 4.6 4.6 22z"/>
+    <!-- N -->
+    <path d="M30 22V0h4.4l9.6 14.6V0h4.2v22h-4.4L34.2 7.4V22z"/>
+    <!-- I -->
+    <path d="M56.5 0h4.3v22h-4.3z"/>
+    <!-- Λ -->
+    <path d="M70.5 22 78.7 0h5.1L92 22h-4.6L81.25 4.6 75.1 22z"/>
+  </g>
+</svg>
